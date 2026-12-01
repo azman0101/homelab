@@ -5,7 +5,7 @@ InfluxDB time-series database
 ## Upstream image
 
 ```
-influxdb:2.9.1-alpine@sha256:38e81dd3af50d085704d970815210dae3d094c5a8a70d7a8f336716889022ea2
+influxdb:2.10.1-alpine@sha256:6df3d6c5b8530ed149ecdd66086d251f40295330aa0620ae0bfdbbf3ddab4fdc
 ```
 
 ## Supply chain security
