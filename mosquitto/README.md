@@ -5,7 +5,7 @@ Eclipse Mosquitto MQTT broker
 ## Upstream image
 
 ```
-eclipse-mosquitto:2.1.2-alpine@sha256:a908c65cc8e67ec9d292ef27c2c0360dbaaee7eb1b935cdd194e67697f15dea1
+eclipse-mosquitto:2.1.4-alpine@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4
 ```
 
 ## Supply chain security
