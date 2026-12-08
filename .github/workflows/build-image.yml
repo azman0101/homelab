@@ -30,6 +30,11 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Enforce supply-chain incident policy
+        run: python3 scripts/supply-chain-audit.py --root .
 
       - name: Scan dependencies for malicious behavior (Socket)
         env:

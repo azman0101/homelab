@@ -8,12 +8,16 @@ Every image in this repository is:
 - 🔏 **Signed** with Sigstore/Cosign (keyless, GitHub OIDC)
 - 🛡️ **SLSA provenance** verified on every build
 - 🔬 **Trivy-scanned** — results visible in the GitHub Security tab
+- 🚨 Protected by a **fail-closed incident policy** and configurable IoC scanner
 
 ## Images
 
 Les PR modifiant la supply chain sont placées en **Draft sous embargo de 4 jours**,
 sans build ni scan de leur contenu avant la levée.
 Voir la [politique d'embargo](./docs/embargo.md).
+Les incidents actifs (dont HCSEC-2026-64) sont appliqués par
+l'[auditeur supply chain](./docs/supply-chain-audit.md) avant validation,
+publication ou création d'une release.
 
 | Built & Published | Image | Description | Published | Pending | Pull reference (`tag@digest`) |
 |---|---|---|---|---|---|

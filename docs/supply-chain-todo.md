@@ -5,8 +5,11 @@ implémenté ici ; chaque point attend une décision.
 
 ## À faire sans arbitrage particulier
 
-- [ ] Épingler par SHA `github/codeql-action/upload-sarif@v4` dans
-      `.github/workflows/trivy-pr.yml` (seule action encore référencée par tag).
+- [x] Épingler par SHA `github/codeql-action/upload-sarif` dans
+      `.github/workflows/trivy-pr.yml`.
+- [x] Ajouter une politique d'incident bloquante, un contrôle des IoC, des
+      lockfiles Terraform, des actions GitHub et des images de base. Voir
+      [`supply-chain-audit.md`](./supply-chain-audit.md).
 
 ## Choix à arbitrer
 

@@ -53,6 +53,12 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Enforce supply-chain incident policy
+        run: python3 scripts/supply-chain-audit.py --root .
+
+      - name: Run supply-chain auditor regression tests
+        run: python3 -m unittest discover -s scripts/tests -p 'test_supply_chain_audit.py' -v
+
       - name: Detect services to validate
         id: detect
         env:
@@ -64,7 +70,7 @@ jobs:
           ALL_SERVICES=$(for f in */Dockerfile; do dirname "$f"; done)
 
           # A change to the shared validation tooling re-validates every image.
-          if echo "$CHANGED_FILES" | grep -qxE '\.github/workflows/validate-images?\.yml|scripts/run-structure-tests\.sh'; then
+          if echo "$CHANGED_FILES" | grep -qxE '\.github/supply-chain-policy\.json|\.github/workflows/(build-image|supply-chain-audit|validate-image|validate-images)\.yml|scripts/(run-structure-tests\.sh|supply-chain-audit\.py)|scripts/tests/test_supply_chain_audit\.py'; then
             SERVICES="$ALL_SERVICES"
           else
             SERVICES=$(echo "$CHANGED_FILES" | cut -d/ -f1 | sort -u | grep -Fx -f <(echo "$ALL_SERVICES") || true)

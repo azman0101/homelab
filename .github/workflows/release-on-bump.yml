@@ -12,6 +12,14 @@ jobs:
   tag-and-release:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout for policy audit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Enforce supply-chain incident policy before creating credentials
+        run: python3 scripts/supply-chain-audit.py --root .
+
       - name: Create release bot token
         # The GitHub App is on the bypass list of the "merge" ruleset: GITHUB_TOKEN cannot
         # push to main once status checks are required there.
@@ -22,7 +30,7 @@ jobs:
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
           permission-contents: write
 
-      - name: Checkout
+      - name: Checkout with release credentials
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
