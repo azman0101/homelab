@@ -8,6 +8,10 @@ Caddy web server with CrowdSec bouncer
 caddy:2.11.9@sha256:0c2243efcf437ab7f7a978f1027fcf0d4f9be8a75df27b1b3fbc5dbe0ffa8cf0
 ```
 
+## CrowdSec plugin updates
+
+Dependabot proposes plugin updates through `go.mod` and `go.sum`. Review the dependency changes and the image validation before merging. When updating Caddy itself, update the Caddy module in `go.mod` alongside the builder and runtime images.
+
 ## Supply chain security
 
 This image is:

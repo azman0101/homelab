@@ -12,6 +12,17 @@ updates:
       default-days: 4
     rebase-strategy: "disabled"
 
+  # Caddy's compiled CrowdSec plugin
+  - package-ecosystem: "gomod"
+    directory: "/caddy"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 4
+    rebase-strategy: "disabled"
+    allow:
+      - dependency-name: "github.com/hslatman/caddy-crowdsec-bouncer"
+
   # Docker Images
   - package-ecosystem: "docker"
     directory: "/authelia"
