@@ -1,4 +1,4 @@
 # Upstream release pinned to its immutable manifest digest.
-FROM ghcr.io/dgtlmoon/changedetection.io:0.70.3@sha256:47b1e9cc3eff820e6022b655e3fcc948625f60c1770ae8b9c30aa3bf104dc255
+FROM ghcr.io/dgtlmoon/changedetection.io:0.71.3@sha256:0f930879aec40b9b9d1d39b07136962393972c434f6b10b9e25046103c522480
 
 LABEL org.opencontainers.image.description="Website change detection"
