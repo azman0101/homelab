@@ -60,7 +60,7 @@ jobs:
           if [ -z "$DOCKERFILES" ]; then
             IMAGES='[]'
           else
-            IMAGES=$(echo "$DOCKERFILES" | tr '\n' '\0' | xargs -0 -r awk '/^FROM / {for(i=2;i<=NF;i++) if($i !~ /^--/) {print $i; break}}' | sort -u | jq -R -s -c 'split("\n")[:-1]')
+            IMAGES=$(echo "$DOCKERFILES" | tr '\n' '\0' | xargs -0 -r awk '/^FROM / {for(i=2;i<=NF;i++) if($i !~ /^--/) {if ($i != "scratch") print $i; break}}' | sort -u | jq -R -s -c 'split("\n")[:-1]')
             if [ "$IMAGES" = "[]" ] || [ -z "$IMAGES" ]; then
               IMAGES='[]'
             fi
@@ -92,7 +92,7 @@ jobs:
           severity: 'CRITICAL,HIGH'
 
       - name: Upload Trivy scan results to GitHub Security tab
-        uses: github/codeql-action/upload-sarif@v4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         if: always()
         with:
           sarif_file: 'trivy-results.sarif'

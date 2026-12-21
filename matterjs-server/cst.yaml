@@ -1,0 +1,20 @@
+schemaVersion: "2.0.0"
+metadataTest:
+  entrypoint: ["node", "--enable-source-maps", "/app/node_modules/matter-server/dist/esm/MatterServer.js"]
+  workdir: "/app"
+  exposedPorts: ["5580"]
+  envVars:
+    - key: LISTEN_ADDRESS
+      value: "127.0.0.1"
+    - key: STORAGE_PATH
+      value: "/data"
+fileExistenceTests:
+  - name: Server entrypoint
+    path: /app/node_modules/matter-server/dist/esm/MatterServer.js
+    shouldExist: true
+  - name: Upstream health probe
+    path: /usr/local/bin/healthcheck.sh
+    shouldExist: true
+  - name: No npm tar dependency
+    path: /usr/local/lib/node_modules/npm/node_modules/tar/package.json
+    shouldExist: false

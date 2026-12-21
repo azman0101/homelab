@@ -132,3 +132,11 @@ updates:
     cooldown:
       default-days: 4
     rebase-strategy: "disabled"
+
+  - package-ecosystem: "docker"
+    directory: "/matterjs-server"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 4
+    rebase-strategy: "disabled"
