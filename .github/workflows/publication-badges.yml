@@ -10,6 +10,7 @@ on:
       - Build and Publish frigate
       - Build and Publish home-assistant
       - Build and Publish influxdb
+      - Build and Publish matterjs-server
       - Build and Publish mosquitto
       - Build and Publish pihole
       - Build and Publish portainer-ce
