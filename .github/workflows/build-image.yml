@@ -51,6 +51,9 @@ jobs:
 
   build-and-push:
     needs: current
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      digest: ${{ steps.build.outputs.digest }}
     if: needs.current.outputs.publish == 'true'
     runs-on: ubuntu-latest
     permissions:
@@ -196,55 +199,16 @@ jobs:
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${DIGEST} \
             --format '{{ json .Provenance }}'
 
-      - name: Create release bot token
-        # The GitHub App is on the bypass list of the "merge" ruleset: GITHUB_TOKEN cannot
-        # push to main once status checks are required there.
-        id: app-token
-        if: ${{ success() && steps.build.outputs.digest != '' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')) }}
-        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
-        with:
-          app-id: ${{ secrets.RELEASE_APP_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-          permission-contents: write
-
-      - name: Checkout main for the README update
-        if: ${{ steps.app-token.outcome == 'success' }}
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: main
-          path: readme-update
-          # The push below goes out with the App token persisted here.
-          token: ${{ steps.app-token.outputs.token }}
-
-      - name: Record published version and pull reference in README
-        if: ${{ steps.app-token.outcome == 'success' }}
-        working-directory: readme-update
-        env:
-          SERVICE_NAME: ${{ inputs.service_name }}
-          VERSION: ${{ steps.version.outputs.version }}
-          DIGEST: ${{ steps.build.outputs.digest }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-
-          # Other image builds (and release-on-bump) push to main too: re-apply on top of
-          # the latest main and retry on conflict instead of failing the build.
-          for attempt in $(seq 1 10); do
-            git fetch origin main
-            git reset --hard origin/main
-            scripts/update-image-ref.sh published "${SERVICE_NAME}" "${VERSION}" "${DIGEST}"
-            if git diff --quiet README.md; then
-              echo "README already up to date."
-              exit 0
-            fi
-            git add README.md
-            # [skip ci]: an App-token push would otherwise trigger push workflows (GITHUB_TOKEN does not).
-            git commit -m "docs: update ${SERVICE_NAME} image reference to ${VERSION}@${DIGEST} [skip ci]"
-            if git push origin HEAD:main; then
-              exit 0
-            fi
-            echo "Push rejected (attempt ${attempt}), retrying..."
-            sleep $((RANDOM % 10 + 2))
-          done
-          echo "Could not update README after 10 attempts" >&2
-          exit 1
+  record:
+    needs: build-and-push
+    if: success() && needs.build-and-push.outputs.digest != ''
+    permissions:
+      contents: read
+    uses: ./.github/workflows/write-publication.yml
+    with:
+      service: ${{ inputs.service_name }}
+      version: ${{ needs.build-and-push.outputs.version }}
+      digest: ${{ needs.build-and-push.outputs.digest }}
+    secrets:
+      RELEASE_APP_ID: ${{ secrets.RELEASE_APP_ID }}
+      RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
