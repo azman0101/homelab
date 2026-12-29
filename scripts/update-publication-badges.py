@@ -47,7 +47,8 @@ def main():
         service = dockerfile.parent.name
         runs = request(f'actions/workflows/{service}.yml/runs?per_page=1')['workflow_runs']
         if not runs:
-            raise RuntimeError(f'No workflow runs found for {service}')
+            print(f'::warning::No workflow runs found for {service}, retaining previous badge')
+            continue
         (output / f'{service}.svg').write_text(render(runs[0]), encoding='utf-8')
         print(f"{service}: {runs[0]['status']} / {runs[0].get('conclusion')}")
 

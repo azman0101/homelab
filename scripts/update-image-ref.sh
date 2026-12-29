@@ -2,9 +2,9 @@
 # Maintain the image columns of the root README.md table:
 #   | badge | Image | Description | Published | Pending | Pull reference |
 #
-#   Published       tag actually pushed to GHCR            (written by build-image.yml)
+#   Published       tag actually pushed to GHCR            (recorded on successful publication)
 #   Pending         tag declared in the Dockerfile but not yet published, or "—"
-#                                                          (written by release-on-bump.yml)
+#                                                          (reconciled from main)
 #   Pull reference  `ghcr.io/<owner>/<image>:<tag>@sha256:<digest>` of the published tag
 #
 # Usage:
