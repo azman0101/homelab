@@ -18,8 +18,40 @@ env:
   IMAGE_NAME: ${{ github.repository_owner }}/${{ inputs.service_name }}
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
+# Hold the lock through signing and documentation. A late retry must
+# recheck its inputs after acquiring the lock, regardless of queue order.
+concurrency:
+  group: publish-image-${{ inputs.service_name }}
+  queue: max
+
 jobs:
+  current:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      publish: ${{ steps.check.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: check
+        env:
+          SERVICE: ${{ inputs.service_name }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin refs/heads/main
+          publish=$(bash scripts/publication-current.sh "$SERVICE" HEAD FETCH_HEAD)
+          if [[ "$GITHUB_REF" != refs/heads/main && "$GITHUB_REF" != refs/tags/"$SERVICE"/v* ]]; then
+            publish=false
+          fi
+          if [[ "$publish" != true ]]; then
+            echo "::notice::Skipping superseded or non-release build for $SERVICE"
+            echo "Skipped publication of $SERVICE at $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+
   build-and-push:
+    needs: current
+    if: needs.current.outputs.publish == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -47,7 +79,11 @@ jobs:
           # Extracts the version and prepends 'v' only if it starts with a digit
           VERSION=$(grep "FROM" ${{ inputs.service_name }}/Dockerfile | tail -n 1 | cut -d ':' -f 2 | cut -d '@' -f 1 | xargs)
           VERSION=$(echo $VERSION | sed -E 's/^([0-9])/v\1/')
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          if [[ "$GITHUB_REF" == refs/tags/* && "${GITHUB_REF##*/}" != "$VERSION" ]]; then
+            echo "::error::Release tag and Dockerfile disagree"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Install Cosign
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
@@ -69,7 +105,6 @@ jobs:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
             type=raw,value=${{ steps.version.outputs.version }}
-            type=match,pattern=.*\/(v.*),group=1
             type=raw,value=latest
             type=sha,prefix=sha-
           labels: |
