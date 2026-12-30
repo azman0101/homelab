@@ -19,3 +19,14 @@ fileExistenceTests:
   - name: 'Server script'
     path: '/app/server/server.js'
     shouldExist: true
+
+commandTests:
+  - name: "Check glibc security update for CVE-2026-136270"
+    command: "/bin/sh"
+    args:
+      - "-ec"
+      - |
+        for pkg in libc6 libc-bin nscd; do
+          dpkg --compare-versions "$(dpkg-query -W -f='${Version}' "$pkg")" ge '2.36-9+deb12u15'
+        done
+        node --version
