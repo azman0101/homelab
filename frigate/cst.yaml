@@ -6,6 +6,16 @@ commandTests:
     args: ["--version"]
     expectedOutput: ["Python 3\\.[0-9]+\\.[0-9]+"]
 
+  - name: "Debian glibc includes the CVE-2026-136270 fix"
+    command: "/bin/sh"
+    args:
+      - "-ec"
+      - |
+        for pkg in libc6 libc-bin libc-l10n locales; do
+          dpkg --compare-versions "$(dpkg-query -W -f='${Version}' "$pkg")" ge '2.41-12+deb13u6'
+        done
+        python3 -c 'import cv2, sqlite3'
+
 fileExistenceTests:
   - name: "Python3 Binary Exists"
     path: "/usr/bin/python3"
