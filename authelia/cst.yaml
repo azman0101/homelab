@@ -1,0 +1,10 @@
+schemaVersion: "2.0.0"
+commandTests:
+  - name: "Check patched Ubuntu glibc"
+    command: /usr/lib/x86_64-linux-gnu/libc.so.6
+    expectedOutput:
+      - 'Ubuntu GLIBC 2\.43-2ubuntu2\.([89]|[1-9][0-9]+)\)'
+  - name: "Start Authelia with the patched loader"
+    command: /app/authelia
+    args: ["--version"]
+    expectedOutput: ["authelia version"]
