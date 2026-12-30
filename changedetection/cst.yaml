@@ -1,5 +1,14 @@
 schemaVersion: 2.0.0
 commandTests:
+- name: "Check glibc security update for CVE-2026-136270"
+  command: "/bin/sh"
+  args:
+    - "-ec"
+    - |
+      for pkg in libc6 libc-bin libc-l10n locales; do
+        dpkg --compare-versions "$(dpkg-query -W -f='${Version}' "$pkg")" ge '2.36-9+deb12u15'
+      done
+      python --version
 - name: Upstream version
   command: python
   args:
