@@ -1,5 +1,5 @@
 # Stage 1: Builder
-FROM caddy:2.11.9-builder@sha256:cda07fe9d82728c7ac44d844306d435e98131423dc7b114f05a8a8ecfff94707 AS builder
+FROM caddy:2.11.9-builder@sha256:409a9e515de42fb07fda78ac23b0c37f75d6a039858c399cad3de5c1c97eeeeb AS builder
 
 WORKDIR /src
 ENV GOTOOLCHAIN=local
@@ -9,7 +9,7 @@ RUN test "$(go list -m -mod=readonly -f '{{.Version}}' github.com/caddyserver/ca
     && setcap cap_net_bind_service=+ep /usr/bin/caddy
 
 # Stage 2: Final
-FROM caddy:2.11.9@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b
+FROM caddy:2.11.9@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7
 
 LABEL org.opencontainers.image.description="Caddy web server with CrowdSec bouncer"
 
